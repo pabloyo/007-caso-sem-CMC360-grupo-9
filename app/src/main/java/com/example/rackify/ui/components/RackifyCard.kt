@@ -1,5 +1,9 @@
 package com.example.rackify.ui.components
 
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
+import com.example.rackify.SettingsManager
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -27,18 +31,25 @@ import com.example.rackify.ui.theme.RackifyTheme
 import com.example.rackify.ui.theme.RackifyWhite
 
 @Composable
-fun RackCard(
+fun RackifyCard(
     rack: Rack,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val haptic = LocalHapticFeedback.current
+    val context = LocalContext.current
     Row(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .fillMaxWidth()
             .background(RackifyDarkGray, RoundedCornerShape(8.dp))
-            .clickable(onClick = onClick)
+            .clickable {
+                if (SettingsManager.isVibrationEnabled(context)) {
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                }
+                onClick()
+            }
             .padding(14.dp)
     ) {
         Column(
@@ -101,7 +112,7 @@ fun RackCard(
 }
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
-fun DashboardScreenPreview() {
+fun DashboardScreenRackifyPreview() {
     RackifyTheme {
         DashboardScreen(
             onRackSelected = {},

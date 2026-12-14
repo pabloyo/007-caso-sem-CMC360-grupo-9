@@ -8,6 +8,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
+import com.example.rackify.SettingsManager
 import androidx.compose.ui.text.font.FontWeight
 import com.example.rackify.ui.theme.RackifyBlack
 import com.example.rackify.ui.theme.RackifyOrange
@@ -21,8 +25,15 @@ fun RackifyButton(
     containerColor: Color = RackifyOrange,
     contentColor: Color = RackifyBlack
 ) {
+    val haptic = LocalHapticFeedback.current
+    val context = LocalContext.current
     Button(
-        onClick = onClick,
+        onClick = {
+            if (SettingsManager.isVibrationEnabled(context)) {
+                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+            }
+            onClick()
+        },
         modifier = modifier,
         colors = ButtonDefaults.buttonColors(
             containerColor = containerColor,

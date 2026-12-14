@@ -19,7 +19,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.rackify.ui.components.RackCard
+import com.example.rackify.ui.components.RackifyCard
+import com.example.rackify.ui.components.RackifyCardSkeleton
 import com.example.rackify.ui.components.RackifyBottomBar
 import com.example.rackify.ui.components.RackifyDestination
 import com.example.rackify.ui.components.RackifyTopBar
@@ -48,21 +49,6 @@ fun DashboardScreen(
     val uiState = viewModel.uiState
     Scaffold(
         containerColor = RackifyBlack,
-        topBar = {
-            RackifyTopBar(
-                username = username,
-                onLogout = onLogout,
-                onProfile = onProfile
-            )
-        },
-        bottomBar = {
-            RackifyBottomBar(
-                current = RackifyDestination.DASHBOARD,
-                onConfiguration = onConfiguration,
-                onScanner = onScanner,
-                onDashboard = {}
-            )
-        }
     ) { paddingValues ->
         LazyColumn(
             modifier = Modifier
@@ -84,15 +70,8 @@ fun DashboardScreen(
                 )
             }
             if (uiState.isLoading) {
-                item {
-                    Spacer(modifier = Modifier.height(100.dp))
-                    Text(
-                        text = "CARGANDO...",
-                        color = RackifyLightGray,
-                        fontFamily = JetBrainsMono,
-                        fontSize = 14.sp,
-                        textAlign = TextAlign.Center
-                    )
+                items(5) {
+                    RackifyCardSkeleton()
                 }
             } else if (uiState.error != null) {
                 item {
@@ -118,7 +97,7 @@ fun DashboardScreen(
                 }
             } else {
                 items(uiState.racks) { rack ->
-                    RackCard(
+                    RackifyCard(
                         rack = rack,
                         onClick = { rack.id?.let { onRackSelected(it) } }
                     )

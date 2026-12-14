@@ -1,10 +1,12 @@
 package com.example.rackify.viewmodel
 
+import android.app.Application
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.lifecycle.ViewModel
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.rackify.repository.DecisionStore
 import com.example.rackify.repository.RackRepository
 import com.example.rackify.model.Rack
 import com.example.rackify.model.RackStatus
@@ -17,11 +19,14 @@ data class ResumenUiState(
     val rack: Rack? = null,
     val summaryItems: List<SummaryItem> = emptyList(),
     val decisions: Map<String, ItemDecision> = emptyMap(),
-    val isLoading: Boolean = false,
+    val isLoading: Boolean = true,
+    val isSaving: Boolean = false,
     val error: String? = null
 )
 
-class ResumenViewModel : ViewModel() {
+class ResumenViewModel(application: Application) : AndroidViewModel(application) {
+
+    private val editableLabels = listOf("MARCA Y MODELO", "CAPACIDAD DE UNIDADES", "MEDIDAS", "CAPACIDAD DE CARGA")
 
     var uiState by mutableStateOf(ResumenUiState())
         private set
@@ -47,6 +52,7 @@ class ResumenViewModel : ViewModel() {
                     uiState = uiState.copy(
                         rack = currentRack,
                         summaryItems = currentRack?.toSummaryItems() ?: emptyList(),
+                        decisions = currentRack?.let { restoreDecisions(it) } ?: emptyMap(),
                         isLoading = false
                     )
                 } else {
@@ -80,7 +86,6 @@ class ResumenViewModel : ViewModel() {
         val newDecisions = uiState.decisions.toMutableMap()
         newDecisions[label] = decision
 
-        val editableLabels = listOf("MARCA Y MODELO", "CAPACIDAD DE UNIDADES", "MEDIDAS", "CAPACIDAD DE CARGA")
         val itemDecisions = editableLabels.map { newDecisions[it] ?: ItemDecision.UNSET }
 
         val newStatus = when {
@@ -89,32 +94,48 @@ class ResumenViewModel : ViewModel() {
             else -> RackStatus.PENDIENTE
         }
 
-        val currentRackId = uiState.rack?.id ?: return
+        val currentRack = uiState.rack ?: return
+        val updatedRack = currentRack.copy(status = newStatus)
 
+        uiState = uiState.copy(
+            rack = updatedRack,
+            decisions = newDecisions,
+            summaryItems = updatedRack.toSummaryItems()
+        )
+    }
+
+    fun saveRack(onSuccess: () -> Unit) {
+        val currentRackId = uiState.rack?.id ?: return
         viewModelScope.launch {
+            uiState = uiState.copy(isSaving = true, error = null)
             try {
-                // Formatting current date as dd-MM-yyyy
                 val sdf = java.text.SimpleDateFormat("dd-MM-yyyy", java.util.Locale.getDefault())
                 val todayStr = sdf.format(java.util.Date())
 
                 val currentRack = uiState.rack ?: return@launch
-                val updatedRackRequest = currentRack.copy(status = newStatus, date = todayStr)
-                
+                val updatedRackRequest = currentRack.copy(date = todayStr)
+
                 val response = RetrofitInstance.api.updateRackStatus(currentRackId, updatedRackRequest)
 
                 if (response.isSuccessful) {
                     val updatedRack = response.body() ?: updatedRackRequest
+                    DecisionStore.save(getApplication(), currentRackId, uiState.decisions)
                     uiState = uiState.copy(
                         rack = updatedRack,
-                        decisions = newDecisions,
-                        summaryItems = updatedRack.toSummaryItems()
+                        isSaving = false
                     )
+                    onSuccess()
                 } else {
-                    // Si falla (ej. red intermitente), revertimos la decisión visual
-                    uiState = uiState.copy(error = "No se pudo guardar la decisión")
+                    uiState = uiState.copy(
+                        isSaving = false,
+                        error = "No se pudo guardar el rack"
+                    )
                 }
             } catch (e: Exception) {
-                uiState = uiState.copy(error = "Error de conexión")
+                uiState = uiState.copy(
+                    isSaving = false,
+                    error = "Error de conexión"
+                )
             }
         }
     }
@@ -125,6 +146,7 @@ class ResumenViewModel : ViewModel() {
             try {
                 val response = RetrofitInstance.api.deleteRack(targetId)
                 if (response.isSuccessful) {
+                    DecisionStore.clear(getApplication(), targetId)
                     onSuccess()
                 } else {
                     uiState = uiState.copy(error = "No se pudo borrar el rack")
@@ -132,6 +154,16 @@ class ResumenViewModel : ViewModel() {
             } catch (e: Exception) {
                 uiState = uiState.copy(error = "Error de conexión")
             }
+        }
+    }
+
+    private fun restoreDecisions(rack: Rack): Map<String, ItemDecision> {
+        val rackId = rack.id ?: return emptyMap()
+        val saved = DecisionStore.load(getApplication(), rackId)
+        return if (saved.isEmpty() && rack.status == RackStatus.VERIFICADO) {
+            editableLabels.associateWith { ItemDecision.CONFIRMED }
+        } else {
+            saved
         }
     }
 

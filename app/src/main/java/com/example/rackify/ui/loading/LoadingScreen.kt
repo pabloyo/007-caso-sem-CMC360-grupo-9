@@ -20,7 +20,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.example.rackify.ui.components.RackifyTopBar
+import com.example.rackify.ui.logo.RackifyLoading
 import com.example.rackify.ui.theme.JetBrainsMono
 import com.example.rackify.ui.theme.RackifyBlack
 import com.example.rackify.ui.theme.RackifyLightGray
@@ -53,14 +53,6 @@ fun LoadingScreen(
 
     Scaffold(
         containerColor = RackifyBlack,
-        topBar = {
-            RackifyTopBar(
-                username = username,
-                onLogout = onLogout,
-                onProfile = {}
-            )
-        },
-
     ){ paddingValues ->
         Column(
             modifier = Modifier
@@ -70,14 +62,7 @@ fun LoadingScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ){
-            Image(
-                painter = painterResource(id = com.example.rackify.R.drawable.icon),
-                contentDescription = "Logo de Rackify",
-                modifier = Modifier
-                    .size(200.dp)
-                    .padding(bottom = 0.dp),
-                contentScale = ContentScale.Fit
-            )
+            RackifyLoading(modifier = Modifier.size(200.dp).padding(bottom = 0.dp))
             Text(
                 text = textos[comentarios],
                 color = RackifyLightGray,

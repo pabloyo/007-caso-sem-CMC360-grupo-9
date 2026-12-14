@@ -1,5 +1,9 @@
 package com.example.rackify.ui.components
 
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
+import com.example.rackify.SettingsManager
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -38,6 +42,8 @@ fun RackifyTopBar(
     onLogout: () -> Unit,
     onProfile: () -> Unit
 ) {
+    val haptic = LocalHapticFeedback.current
+    val context = LocalContext.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -65,7 +71,12 @@ fun RackifyTopBar(
             )
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = onLogout) {
+            TextButton(onClick = {
+                if (SettingsManager.isVibrationEnabled(context)) {
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                }
+                onLogout()
+            }) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Default.Logout,
                     contentDescription = "LogOut",
@@ -73,7 +84,12 @@ fun RackifyTopBar(
                         .size(20.dp)
                 )
             }
-            TextButton(onClick = onProfile) {
+            TextButton(onClick = {
+                if (SettingsManager.isVibrationEnabled(context)) {
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                }
+                onProfile()
+            }) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically
                 ) {

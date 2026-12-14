@@ -31,6 +31,10 @@ object NotificationHelper {
 
     @android.annotation.SuppressLint("MissingPermission")
     fun showRackNotification(context: Context, rackCode: String) {
+        if (!SettingsManager.isNotificationsEnabled(context)) {
+            return
+        }
+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             if (ContextCompat.checkSelfPermission(
                     context,

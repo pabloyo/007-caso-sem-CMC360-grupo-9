@@ -1,9 +1,6 @@
 package com.example.rackify.ui.profile
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -12,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Domain
@@ -31,10 +27,10 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.rackify.ui.components.RackifyBottomBar
 import com.example.rackify.ui.components.RackifyButton
+import com.example.rackify.ui.components.RackifyProfileAvatar
 import com.example.rackify.ui.components.RackifyTopBar
 import com.example.rackify.ui.theme.JetBrainsMono
 import com.example.rackify.ui.theme.RackifyBlack
-import com.example.rackify.ui.theme.RackifyDarkGray
 import com.example.rackify.ui.theme.RackifyLightGray
 import com.example.rackify.ui.theme.RackifyOrange
 import com.example.rackify.ui.theme.RackifyTheme
@@ -55,21 +51,6 @@ fun ProfileScreen(
 
     Scaffold(
         containerColor = RackifyBlack,
-        topBar = {
-            RackifyTopBar(
-                username = uiState.user?.username ?: username,
-                onLogout = onLogout,
-                onProfile = {}
-            )
-        },
-        bottomBar = {
-            RackifyBottomBar(
-                current = null,
-                onConfiguration = onConfiguration,
-                onScanner = onScan,
-                onDashboard = onDashboard
-            )
-        }
     ){ paddingValues ->
         Column(
             modifier = Modifier
@@ -87,20 +68,10 @@ fun ProfileScreen(
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(top = 18.dp)
             )
-            Box(
-                modifier = Modifier
-                    .size(width = 150.dp, height = 150.dp)
-                    .background(color = RackifyDarkGray, shape = RoundedCornerShape(16.dp))
-                    .border(width = 2.dp, color = RackifyOrange, shape = RoundedCornerShape(16.dp)),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = uiState.user?.name?.take(1)?.uppercase() ?: username.take(1).uppercase(),
-                    color = RackifyLightGray,
-                    fontWeight = FontWeight.Black,
-                    fontSize = 100.sp
-                )
-            }
+            RackifyProfileAvatar(
+                initial = (uiState.user?.name?.takeIf { it.isNotBlank() } ?: username).take(1).uppercase(),
+                modifier = Modifier.size(150.dp)
+            )
 
             Column(
                 modifier = Modifier.fillMaxWidth()

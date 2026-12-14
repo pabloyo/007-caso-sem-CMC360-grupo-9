@@ -14,6 +14,7 @@ import com.example.rackify.navigation.Screen
 import android.widget.Toast
 import com.example.rackify.NotificationHelper
 import com.example.rackify.repository.RackRepository
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -31,6 +32,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     var currentUser by mutableStateOf<UserEntity?>(null)
         private set
 
+    var startDestination by mutableStateOf<String?>(null)
+        private set
+
     init {
         checkActiveSession()
     }
@@ -46,11 +50,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             val user = repository.getCurrentUser()
             if (user != null) {
                 currentUser = user
-                navigateTo(
-                    screen = Screen.Scanner,
-                    popUpTo = Screen.Login,
-                    inclusive = true
-                )
+                delay(2500)
+                startDestination = Screen.Scanner.route
+            } else {
+                startDestination = Screen.Login.route
             }
         }
     }

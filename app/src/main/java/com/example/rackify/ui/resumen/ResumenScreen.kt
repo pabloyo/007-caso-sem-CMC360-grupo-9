@@ -28,6 +28,7 @@ import com.example.rackify.ui.components.RackifyBottomBar
 import com.example.rackify.ui.components.RackifyButton
 import com.example.rackify.ui.components.RackifyDestination
 import com.example.rackify.ui.components.RackifySummary
+import com.example.rackify.ui.components.RackifySummarySkeleton
 import com.example.rackify.ui.components.RackifyTopBar
 import com.example.rackify.ui.theme.JetBrainsMono
 import com.example.rackify.ui.theme.RackifyBlack
@@ -56,21 +57,6 @@ fun ResumenScreen(
 
     Scaffold(
         containerColor = RackifyBlack,
-        topBar = {
-            RackifyTopBar(
-                username = username,
-                onLogout = onLogout,
-                onProfile = onProfile
-            )
-        },
-        bottomBar = {
-            RackifyBottomBar(
-                current = RackifyDestination.ESCANER,
-                onConfiguration = onConfiguration,
-                onScanner = onScanner,
-                onDashboard = onDashboard
-            )
-        }
     ) { paddingValues ->
         LazyColumn(
             modifier = Modifier
@@ -97,36 +83,43 @@ fun ResumenScreen(
                     modifier = Modifier.padding(bottom = 8.dp)
                 )
             }
-            items(uiState.summaryItems) { item ->
-                val esEditable = item.label != "STATUS" && item.label != "ID DEL RACK" && item.label != "ÚLTIMA MODIFICACIÓN"
-                RackifySummary(
-                    label = item.label,
-                    value = item.value,
-                    isEditable = esEditable,
-                    decision = uiState.decisions[item.label] ?: ItemDecision.UNSET,
-                    onConfirm = { viewModel.onConfirmItem(item.label) },
-                    onReject = { viewModel.onRejectItem(item.label) }
-                )
-            }
-            item {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 8.dp, bottom = 20.dp),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    RackifyButton(
-                        text = "BORRAR",
-                        onClick = { mostrarBorrarDialog = true },
-                        modifier = Modifier.weight(1f),
-                        containerColor = RackifyRed,
-                        contentColor = RackifyWhite
+            if (uiState.isLoading) {
+                items(7) {
+                    RackifySummarySkeleton()
+                }
+            } else {
+                items(uiState.summaryItems) { item ->
+                    val esEditable = item.label != "STATUS" && item.label != "ID DEL RACK" && item.label != "ÚLTIMA MODIFICACIÓN"
+                    RackifySummary(
+                        label = item.label,
+                        value = item.value,
+                        isEditable = esEditable,
+                        decision = uiState.decisions[item.label] ?: ItemDecision.UNSET,
+                        onConfirm = { viewModel.onConfirmItem(item.label) },
+                        onReject = { viewModel.onRejectItem(item.label) }
                     )
-                    RackifyButton(
-                        text = "GUARDAR",
-                        onClick = onDashboard,
-                        modifier = Modifier.weight(2f)
-                    )
+                }
+                item {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 8.dp, bottom = 20.dp),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        RackifyButton(
+                            text = "BORRAR",
+                            onClick = { mostrarBorrarDialog = true },
+                            modifier = Modifier.weight(1f),
+                            containerColor = RackifyRed,
+                            contentColor = RackifyWhite
+                        )
+                        RackifyButton(
+                            text = "GUARDAR",
+                            onClick = { viewModel.saveRack(onSuccess = onDashboard) },
+                            loading = uiState.isSaving,
+                            modifier = Modifier.weight(2f)
+                        )
+                    }
                 }
             }
         }

@@ -1,5 +1,9 @@
 package com.example.rackify.ui.components
 
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
+import com.example.rackify.SettingsManager
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -37,6 +41,8 @@ fun RackifyBottomBar(
     onScanner: () -> Unit,
     onDashboard: () -> Unit
 ) {
+    val haptic = LocalHapticFeedback.current
+    val context = LocalContext.current
     NavigationBar(
         containerColor = RackifyDarkGray,
         contentColor = RackifyOrange,
@@ -46,7 +52,12 @@ fun RackifyBottomBar(
         val isConfigSelected = current == RackifyDestination.CONFIGURACION
         NavigationBarItem(
             selected = isConfigSelected,
-            onClick = onConfiguration,
+            onClick = {
+                if (SettingsManager.isVibrationEnabled(context)) {
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                }
+                onConfiguration()
+            },
             icon = {
                 Icon(
                     imageVector = if (isConfigSelected) Icons.Filled.Settings else Icons.Outlined.Settings,
@@ -60,7 +71,12 @@ fun RackifyBottomBar(
         val isScannerSelected = current == RackifyDestination.ESCANER
         NavigationBarItem(
             selected = isScannerSelected,
-            onClick = onScanner,
+            onClick = {
+                if (SettingsManager.isVibrationEnabled(context)) {
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                }
+                onScanner()
+            },
             icon = {
                 Icon(
                     imageVector = if (isScannerSelected) Icons.Filled.CameraAlt else Icons.Outlined.CameraAlt,
@@ -74,7 +90,12 @@ fun RackifyBottomBar(
         val isDashboardSelected = current == RackifyDestination.DASHBOARD
         NavigationBarItem(
             selected = isDashboardSelected,
-            onClick = onDashboard,
+            onClick = {
+                if (SettingsManager.isVibrationEnabled(context)) {
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                }
+                onDashboard()
+            },
             icon = {
                 Icon(
                     imageVector = if (isDashboardSelected) Icons.Filled.Article else Icons.Outlined.Article,

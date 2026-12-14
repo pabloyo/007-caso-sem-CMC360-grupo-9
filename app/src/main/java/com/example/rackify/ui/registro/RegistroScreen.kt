@@ -31,16 +31,15 @@ import com.example.rackify.ui.theme.JetBrainsMono
 import com.example.rackify.ui.theme.RackifyOrange
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material3.Icon
 import androidx.compose.material3.TextButton
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.rackify.ui.components.RackifyAccountCreated
 import com.example.rackify.ui.components.RackifyButton
 import com.example.rackify.ui.components.RackifyDropdown
 import com.example.rackify.ui.components.RackifyTextField
-import com.example.rackify.ui.theme.RackifyGreen
 import com.example.rackify.ui.theme.RackifyRed
 import com.example.rackify.viewmodel.RegistroViewModel
 
@@ -111,22 +110,7 @@ fun RegistroScreen(
 
             if (state.isCuentaCreada) {
 
-                Icon(
-                    imageVector = Icons.Default.CheckCircle,
-                    contentDescription = "Check",
-                    tint = RackifyGreen,
-                    modifier = Modifier.size(150.dp)
-                )
-
-                Text(
-                    text = "CUENTA CREADA",
-                    color = RackifyGreen,
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Bold,
-                    fontFamily = JetBrainsMono,
-                    modifier = Modifier
-                        .padding(vertical = 50.dp)
-                )
+                RackifyAccountCreated(modifier = Modifier.padding(vertical = 24.dp))
                 Spacer(modifier = Modifier.height(16.dp))
                 TextButton(
                     onClick = { onBackClick() },
